@@ -1,0 +1,29 @@
+# Copy to terraform.tfvars and adjust. Never commit credentials; use an AWS
+# profile or SSO session (export AWS_PROFILE=...) when running terraform.
+
+name   = "genomics"
+region = "eu-west-2"
+
+# Use an existing VPC instead of creating one:
+# vpc_id     = "vpc-0123456789abcdef0"
+# subnet_ids = ["subnet-0123456789abcdef0", "subnet-0fedcba9876543210"]
+
+instance_types      = ["c6i", "m6i", "r6i"]
+spot_max_vcpus      = 256
+ondemand_max_vcpus  = 32
+root_volume_size_gb = 200
+
+# Buckets holding inputs (FASTQ/BAM) that jobs need to read
+input_bucket_arns = [
+  "arn:aws:s3:::broad-references",
+  # "arn:aws:s3:::my-sequencing-runs",
+]
+
+work_prefix_expiration_days = 14
+
+monthly_budget_usd  = 500
+budget_alert_emails = ["you@example.org"]
+
+tags = {
+  Owner = "your-name"
+}

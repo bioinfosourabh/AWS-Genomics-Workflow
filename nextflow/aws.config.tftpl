@@ -1,0 +1,35 @@
+/*
+ * Nextflow configuration for the AWS Batch resources created by
+ * aws-genomics-workflow/terraform. Generated with:
+ *   terraform -chdir=terraform output -raw nextflow_config > aws.config
+ */
+
+workDir = '${work_dir}'
+
+process {
+    executor = 'awsbatch'
+    queue    = '${spot_queue}'
+
+    // Spot interruptions surface as lost tasks or exit codes 137/143: retry them.
+    errorStrategy = { task.exitStatus in [104, 134, 137, 139, 143] || task.exitStatus == Integer.MAX_VALUE ? 'retry' : 'finish' }
+    maxRetries    = 3
+
+    // Long single tasks are cheaper to run once on On-Demand than to repeat after interruptions.
+    withLabel: 'process_long' {
+        queue = '${ondemand_queue}'
+    }
+}
+
+aws {
+    region = '${region}'
+    batch {
+        cliPath              = '${cli_path}'
+        maxSpotAttempts      = 3
+        maxParallelTransfers = 8
+        maxTransferAttempts  = 3
+        delayBetweenAttempts = '15 sec'
+    }
+    client {
+        maxConnections = 32
+    }
+}

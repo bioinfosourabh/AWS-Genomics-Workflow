@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install shellcheck-py
+      - run: shellcheck scripts/*.sh
+
+  nextflow-config:
+    name: render and parse the Nextflow config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: "25.10.4"
+      - name: Render template with example values
+        working-directory: terraform
+        run: |
+          terraform init -backend=false -input=false > /dev/null
+          echo 'templatefile("../nextflow/aws.config.tftpl", {region="eu-west-2", spot_queue="q-spot", ondemand_queue="q-od", work_dir="s3://example-bucket/work", cli_path="/opt/aws-cli/bin/aws"})' \
+            | terraform console | sed -e '1s/^<<EOT//' -e '$d' > ../aws.config
+      - name: Parse with Nextflow
+        run: |
+          printf 'workflow { }\n' > main.nf
+          nextflow -c aws.config config . | grep -q "executor = 'awsbatch'"

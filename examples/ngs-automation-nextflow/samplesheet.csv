@@ -1,0 +1,4 @@
+patient,sample,status,lane,fastq_1,fastq_2
+P001,P001_N,0,L001,s3://YOUR-BUCKET/fastq/P001_N_L001_R1.fastq.gz,s3://YOUR-BUCKET/fastq/P001_N_L001_R2.fastq.gz
+P001,P001_T,1,L001,s3://YOUR-BUCKET/fastq/P001_T_L001_R1.fastq.gz,s3://YOUR-BUCKET/fastq/P001_T_L001_R2.fastq.gz
+P002,P002_N,0,L001,s3://YOUR-BUCKET/fastq/P002_N_L001_R1.fastq.gz,s3://YOUR-BUCKET/fastq/P002_N_L001_R2.fastq.gz
